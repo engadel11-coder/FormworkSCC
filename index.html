@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Adel form-calc — ACI 347 Formwork Pressure</title>
+<meta name="theme-color" content="#071821" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Adel form-calc" />
+<link rel="manifest" href="manifest.json" />
+<link rel="apple-touch-icon" href="apple-touch-icon.png" />
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#071821;
+    --bg2:#0A2330;
+    --panel:#0E2A38;
+    --panel-2:#0C2532;
+    --edge:#1B4658;
+    --edge-soft:#143645;
+    --cyan:#33C5E0;
+    --cyan-deep:#1F93AC;
+    --amber:#FF8A1E;
+    --amber-deep:#E0760A;
+    --amber-soft:rgba(255,138,30,.14);
+    --text:#E2EDF1;
+    --muted:#86A6B6;
+    --muted-2:#5E8194;
+    --mono:'IBM Plex Mono', ui-monospace, monospace;
+    --sans:'IBM Plex Sans', system-ui, sans-serif;
+    --disp:'Space Grotesk', system-ui, sans-serif;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:var(--sans);color:var(--text);line-height:1.55;-webkit-font-smoothing:antialiased;
+    background:
+      radial-gradient(900px 500px at 85% -8%, rgba(51,197,224,.10), transparent 60%),
+      radial-gradient(700px 500px at 8% 8%, rgba(255,138,30,.06), transparent 55%),
+      linear-gradient(180deg, #071821, #06141C 60%, #050F16);
+    background-attachment:fixed;min-height:100vh;
+  }
+  /* blueprint grid overlay */
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.5;
+    background-image:
+      linear-gradient(rgba(51,197,224,.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(51,197,224,.05) 1px, transparent 1px);
+    background-size:34px 34px;
+    mask-image:radial-gradient(circle at 50% 40%, #000 55%, transparent 100%);
+  }
+  .wrap{max-width:1100px;margin:0 auto;padding:0 18px 70px;position:relative;z-index:1;}
+
+  /* ---------- header ---------- */
+  header{padding:calc(34px + env(safe-area-inset-top)) 0 8px;}
+  @media (display-mode:standalone){body{padding-top:0;}}
+  .topbar{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;}
+  .brand{display:flex;align-items:center;gap:13px;}
+  .mark{width:46px;height:46px;border-radius:13px;flex:none;display:grid;place-items:center;
+    background:linear-gradient(145deg,#0F3242,#0A222E);border:1px solid var(--edge);
+    box-shadow:0 0 0 1px rgba(51,197,224,.08), inset 0 1px 0 rgba(255,255,255,.04);}
+  .brand h1{font-family:var(--disp);font-weight:600;font-size:1.35rem;margin:0;letter-spacing:-.02em;line-height:1;}
+  .brand h1 b{color:var(--amber);font-weight:700;}
+  .brand .tag{font-family:var(--mono);font-size:.68rem;letter-spacing:.22em;color:var(--cyan);text-transform:uppercase;margin-top:4px;}
+  .contact{font-family:var(--mono);font-size:.84rem;color:var(--text);text-align:right;}
+  .contact .lbl{display:block;font-size:.6rem;letter-spacing:.2em;color:var(--muted-2);text-transform:uppercase;margin-bottom:3px;}
+  .contact a{color:var(--text);text-decoration:none;}
+  .lead{margin:22px 0 4px;font-family:var(--disp);font-weight:400;font-size:1.18rem;color:var(--text);max-width:40ch;line-height:1.4;}
+  .lead b{color:var(--cyan);font-weight:500;}
+  .lead .std{font-family:var(--mono);font-size:.7rem;color:var(--muted);letter-spacing:.1em;display:block;margin-top:8px;}
+
+  /* ---------- layout ---------- */
+  .grid{display:grid;grid-template-columns:.92fr 1.08fr;gap:20px;margin-top:24px;align-items:start;}
+  @media(max-width:880px){.grid{grid-template-columns:1fr;}}
+
+  .panel{background:linear-gradient(180deg,var(--panel),var(--panel-2));border:1px solid var(--edge);
+    border-radius:18px;padding:20px;box-shadow:0 24px 50px -30px rgba(0,0,0,.8), inset 0 1px 0 rgba(255,255,255,.03);}
+  .phead{display:flex;align-items:center;gap:10px;margin:0 0 18px;padding-bottom:13px;border-bottom:1px dashed var(--edge);}
+  .phead .dot{width:8px;height:8px;border-radius:50%;background:var(--cyan);box-shadow:0 0 10px var(--cyan);}
+  .phead h2{font-family:var(--mono);font-size:.74rem;letter-spacing:.14em;color:var(--cyan);font-weight:500;text-transform:uppercase;margin:0;}
+
+  /* ---------- fields ---------- */
+  .field{margin-bottom:15px;}
+  .field.row{display:grid;grid-template-columns:1fr 1fr;gap:13px;}
+  label{display:flex;align-items:center;gap:9px;font-size:.82rem;font-weight:500;color:var(--text);margin-bottom:7px;}
+  label .ico{width:30px;height:30px;flex:none;border-radius:9px;display:grid;place-items:center;
+    background:rgba(51,197,224,.08);border:1px solid var(--edge-soft);color:var(--cyan);}
+  label .ico svg{width:17px;height:17px;display:block;}
+  label .txt{display:flex;flex-direction:column;line-height:1.2;}
+  label .u{color:var(--muted-2);font-weight:400;font-family:var(--mono);font-size:.68rem;letter-spacing:.02em;}
+  input,select{width:100%;font-family:var(--mono);font-size:.98rem;color:var(--text);
+    padding:11px 12px;border:1px solid var(--edge);border-radius:11px;background:#08202B;
+    transition:border-color .15s, box-shadow .15s, background .15s;}
+  select{font-family:var(--sans);}
+  input::placeholder{color:var(--muted-2);}
+  input:focus,select:focus{outline:none;border-color:var(--cyan);background:#0A2632;box-shadow:0 0 0 3px rgba(51,197,224,.16);}
+  option{background:#0A2330;color:var(--text);}
+
+  .btn{width:100%;margin-top:8px;border:none;cursor:pointer;letter-spacing:.02em;
+    background:linear-gradient(135deg,#FFA13E,var(--amber-deep));color:#1A0E00;
+    font-family:var(--disp);font-weight:600;font-size:1.02rem;padding:14px;border-radius:13px;
+    box-shadow:0 12px 26px -12px rgba(255,138,30,.7), inset 0 1px 0 rgba(255,255,255,.3);
+    transition:filter .15s, transform .05s;display:flex;align-items:center;justify-content:center;gap:9px;}
+  .btn:hover{filter:brightness(1.06);}
+  .btn:active{transform:translateY(1px);}
+  .btn:focus-visible{outline:3px solid var(--cyan);outline-offset:2px;}
+  .btn svg{width:18px;height:18px;}
+
+  .err{display:none;margin-top:13px;padding:11px 13px;border-radius:11px;background:rgba(255,90,60,.1);
+    border:1px solid rgba(255,120,90,.4);color:#FFB3A0;font-size:.83rem;font-weight:500;}
+  .err.show{display:block;}
+
+  /* ---------- gauge ---------- */
+  .gauge-wrap{position:relative;margin:2px auto 6px;max-width:340px;}
+  #gauge{width:100%;display:block;}
+  .gauge-center{position:absolute;left:0;right:0;bottom:6px;text-align:center;}
+  .gauge-center .cap{font-family:var(--mono);font-size:.64rem;letter-spacing:.18em;color:var(--muted);text-transform:uppercase;}
+  .gauge-center .val{font-family:var(--disp);font-weight:600;font-size:3rem;line-height:1;color:var(--amber);letter-spacing:-.02em;}
+  .gauge-center .unit{font-family:var(--mono);font-size:.92rem;color:var(--text);margin-top:2px;}
+  .gauge-center .sub{font-family:var(--mono);font-size:.68rem;color:var(--muted);margin-top:5px;}
+  .gauge-tag{display:inline-block;margin:6px auto 0;font-size:.7rem;font-weight:500;padding:3px 11px;
+    border-radius:20px;background:var(--amber-soft);color:#FFB36B;border:1px solid rgba(255,138,30,.3);}
+
+  /* ---------- stat chips ---------- */
+  .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:18px;}
+  .stat{border:1px solid var(--edge);border-radius:13px;padding:12px 13px;background:#0A2330;
+    display:flex;align-items:center;gap:11px;}
+  .stat .si{width:32px;height:32px;flex:none;border-radius:9px;display:grid;place-items:center;
+    background:rgba(51,197,224,.08);color:var(--cyan);}
+  .stat .si svg{width:18px;height:18px;}
+  .stat .sk{font-size:.7rem;color:var(--muted);font-weight:500;margin-bottom:2px;line-height:1.2;}
+  .stat .sv{font-family:var(--mono);font-size:1.05rem;font-weight:500;color:var(--text);}
+  .stat .sv small{font-size:.68rem;color:var(--muted-2);}
+  .stat.tie{grid-column:1 / -1;background:linear-gradient(120deg,rgba(255,138,30,.13),rgba(255,138,30,.05));
+    border-color:rgba(255,138,30,.4);}
+  .stat.tie .si{background:var(--amber-soft);color:var(--amber);}
+  .stat.tie .sv{color:#FFB36B;font-size:1.5rem;}
+  .stat.tie .sk{color:#D9A878;}
+
+  .formula{margin-top:15px;font-family:var(--mono);font-size:.76rem;color:var(--muted);
+    background:#08202B;border:1px solid var(--edge-soft);border-radius:11px;padding:12px 13px;
+    overflow-x:auto;line-height:1.75;white-space:pre-wrap;}
+
+  /* ---------- chart ---------- */
+  .chart-panel{grid-column:1 / -1;}
+  .chart-host{background:#06161E;border-radius:14px;padding:14px;border:1px solid var(--edge);}
+  canvas#chart{width:100%;display:block;}
+  .legend{display:flex;gap:20px;flex-wrap:wrap;margin-top:13px;font-size:.78rem;color:var(--muted);}
+  .legend i{display:inline-block;width:15px;height:10px;border-radius:2px;margin-right:7px;vertical-align:middle;}
+  .note{font-size:.79rem;color:var(--muted);margin-top:15px;padding:12px 14px;
+    border-left:3px solid var(--cyan);background:rgba(51,197,224,.06);border-radius:0 9px 9px 0;}
+  .note b{color:var(--text);}
+
+  footer{margin-top:28px;font-size:.73rem;color:var(--muted-2);text-align:center;line-height:1.9;}
+  footer b{color:var(--muted);}
+  .placeholder{color:var(--muted);font-size:.9rem;text-align:center;padding:40px 10px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ================= HEADER ================= -->
+  <header>
+    <div class="topbar">
+      <div class="brand">
+        <div class="mark">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#33C5E0" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 20h16M6 20V8l6-4 6 4v12"/><path d="M9 20v-5h6v5"/><path d="M12 4v3"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Adel <b>form-calc</b></h1>
+          <div class="tag">ACI 347R · Formwork Pressure</div>
+        </div>
+      </div>
+      <div class="contact">
+        <span class="lbl">Contact</span>
+        <a href="tel:+966570933743">+966 57 093 3743</a>
+      </div>
+    </div>
+    <p class="lead">Lateral pressure of <b>fresh concrete</b> on vertical formwork &amp; the maximum tie spacing it allows.
+      <span class="std">WALLS &amp; COLUMNS · SI UNITS · kN/m²</span>
+    </p>
+  </header>
+
+  <div class="grid">
+
+    <!-- ================= INPUTS ================= -->
+    <section class="panel">
+      <div class="phead"><span class="dot"></span><h2>Input data</h2></div>
+
+      <div class="field row">
+        <div>
+          <label>
+            <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M8 6l4-3 4 3"/><path d="M8 18l4 3 4-3"/><path d="M4 3h4M4 21h4"/></svg></span>
+            <span class="txt">Pour height<span class="u">h — m</span></span>
+          </label>
+          <input id="h" type="number" inputmode="decimal" step="0.1" value="3" />
+        </div>
+        <div>
+          <label>
+            <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18a9 9 0 0 1 18 0"/><path d="M12 18l4.5-5"/><circle cx="12" cy="18" r="1.4" fill="currentColor" stroke="none"/></svg></span>
+            <span class="txt">Placement rate<span class="u">R — m/h</span></span>
+          </label>
+          <input id="R" type="number" inputmode="decimal" step="0.1" value="2" />
+        </div>
+      </div>
+
+      <div class="field row">
+        <div>
+          <label>
+            <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14V5a2 2 0 0 1 4 0v9a4 4 0 1 1-4 0z"/><path d="M12 9v5"/></svg></span>
+            <span class="txt">Temperature<span class="u">T — °C</span></span>
+          </label>
+          <input id="T" type="number" inputmode="decimal" step="1" value="25" />
+        </div>
+        <div>
+          <label>
+            <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="1.5"/><path d="M9 3v18M15 3v18"/></svg></span>
+            <span class="txt">Member type<span class="u">wall / column</span></span>
+          </label>
+          <select id="member"><option value="wall" selected>Wall</option><option value="column">Column</option></select>
+        </div>
+      </div>
+
+      <div class="field row">
+        <div>
+          <label>
+            <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18M3 12h18M3 17h18"/><path d="M7 4l-2 3M17 4l2 3"/></svg></span>
+            <span class="txt">Unit weight<span class="u">w — kg/m³</span></span>
+          </label>
+          <input id="w" type="number" inputmode="decimal" step="10" value="2400" />
+        </div>
+        <div>
+          <label>
+            <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6"/><path d="M10 3v6l-5 8a1.5 1.5 0 0 0 1.3 2.3h11.4A1.5 1.5 0 0 0 19 17l-5-8V3"/><path d="M7.5 14h9"/></svg></span>
+            <span class="txt">Chemistry C<sub>c</sub><span class="u">cement / admix</span></span>
+          </label>
+          <select id="Cc">
+            <option value="1.0" selected>1.0 — Type I/II/III, no retarder</option>
+            <option value="1.2">1.2 — retarder / blend &lt;70% slag, &lt;40% fly ash</option>
+            <option value="1.4">1.4 — blend &gt;70% slag or &gt;40% fly ash</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>
+          <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="8" ry="2.6"/><path d="M4 6v12c0 1.4 3.6 2.6 8 2.6s8-1.2 8-2.6V6"/><path d="M4 12c0 1.4 3.6 2.6 8 2.6s8-1.2 8-2.6"/></svg></span>
+          <span class="txt">Concrete type<span class="u">conventional / SCC</span></span>
+        </label>
+        <select id="ctype">
+          <option value="conv" selected>Conventional — vibrated, slump ≤ 175 mm · ACI 347R eq. A/B</option>
+          <option value="scc">Self-consolidating (SCC) — full hydrostatic ρgh</option>
+        </select>
+      </div>
+
+      <div class="field row">
+        <div>
+          <label>
+            <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18"/><circle cx="6" cy="12" r="2.3"/><circle cx="18" cy="12" r="2.3"/></svg></span>
+            <span class="txt">Tie capacity<span class="u">SWL — kN</span></span>
+          </label>
+          <input id="F" type="number" inputmode="decimal" step="1" value="70" />
+        </div>
+        <div>
+          <label>
+            <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18"/><path d="M6 9l-3 3 3 3M18 9l3 3-3 3"/><path d="M9 8v8M15 8v8"/></svg></span>
+            <span class="txt">Horiz. tie spacing<span class="u">Sₕ — m</span></span>
+          </label>
+          <input id="Sh" type="number" inputmode="decimal" step="0.05" value="0.60" />
+        </div>
+      </div>
+
+      <button class="btn" id="calcBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l4 4L19 6"/></svg>
+        Calculate
+      </button>
+      <div class="err" id="err"></div>
+    </section>
+
+    <!-- ================= RESULTS ================= -->
+    <section class="panel">
+      <div class="phead"><span class="dot"></span><h2>Maximum lateral pressure</h2></div>
+      <div id="results">
+        <div class="placeholder">Enter the data and press <b>Calculate</b>.</div>
+      </div>
+    </section>
+
+    <!-- ================= CHART ================= -->
+    <section class="panel chart-panel">
+      <div class="phead"><span class="dot"></span><h2>Pressure distribution over form height</h2></div>
+      <div class="chart-host"><canvas id="chart" height="300"></canvas></div>
+      <div class="legend">
+        <span><i style="background:#FF8A1E"></i> Design pressure envelope</span>
+        <span><i style="background:#3F7E9A"></i> Full hydrostatic ρgh</span>
+        <span><i style="background:#7C9AAB;height:2px"></i> Depth to max pressure</span>
+      </div>
+      <div class="note"><b>How it works:</b> pressure rises hydrostatically from the top until it reaches
+        <b>P<sub>max</sub></b> at a certain depth, then stays constant to the base. Tie tension is taken at P<sub>max</sub>.</div>
+    </section>
+
+  </div>
+
+  <footer>
+    <b>Adel form-calc</b> — based on ACI 347R (SI units). Engineering guidance only; does not replace approved structural review.<br>
+    Limits: P<sub>min</sub> = 30·C<sub>w</sub> kN/m² · max = full hydrostatic head (ρgh) · R &gt; 4.5 m/h → hydrostatic governs.<br>
+    +966 57 093 3743
+  </footer>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const G=9.81;
+const fmt=(x,d=1)=>Number(x).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+let lastState=null;
+
+function compute(){
+  const err=$('err'); err.classList.remove('show'); err.textContent='';
+  const h=parseFloat($('h').value),R=parseFloat($('R').value),T=parseFloat($('T').value),
+        w=parseFloat($('w').value),Cc=parseFloat($('Cc').value),
+        F=parseFloat($('F').value),Sh=parseFloat($('Sh').value),member=$('member').value,
+        ctype=$('ctype').value;
+
+  const bad=[];
+  if(!(h>0))bad.push('Pour height');
+  if(!(R>=0))bad.push('Placement rate');
+  if(!(T>-17.8))bad.push('Temperature (> −17.8 °C)');
+  if(!(w>0))bad.push('Unit weight');
+  if(!(F>0))bad.push('Tie capacity');
+  if(!(Sh>0))bad.push('Horizontal spacing');
+  if(bad.length){err.textContent='Please enter a valid value for: '+bad.join(', ')+'.';err.classList.add('show');return;}
+
+  let Cw;
+  if(w<2240)Cw=Math.max(0.5*(1+w/2320),0.8);
+  else if(w<=2400)Cw=1.0;
+  else Cw=w/2320;
+
+  const rhog=w*G/1000, hydroFull=rhog*h, Pmin=30*Cw;
+  let Pform,formulaTxt,formulaName,note='';
+  if(ctype==='scc'){
+    Pform=hydroFull;formulaName='SCC';note='SCC — full hydrostatic · ACI 347R eq. A/B not applicable';
+    formulaTxt='Self-consolidating concrete → design for full liquid head (ACI 347R / ACI 237R)\nP = rho*g*h = '+fmt(rhog,2)+' * '+fmt(h,2)+' = '+fmt(hydroFull)+' kN/m²';
+  }else if(R>4.5){
+    Pform=hydroFull;formulaName='hydrostatic';
+    formulaTxt='R > 4.5 m/h  =>  P = rho*g*h = '+fmt(hydroFull)+' kN/m²';
+  }else if(member==='column'||(R<=2.1&&h<=4.2)){
+    Pform=Cw*Cc*(7.2+785*R/(T+17.8));formulaName='A';
+    formulaTxt='P = Cw*Cc*[7.2 + 785R/(T+17.8)]\n  = '+fmt(Cw,2)+'*'+fmt(Cc,2)+'*[7.2 + 785*'+fmt(R,1)+'/('+fmt(T,0)+'+17.8)] = '+fmt(Pform)+' kN/m²';
+  }else{
+    Pform=Cw*Cc*(7.2+(1156+244*R)/(T+17.8));formulaName='B';
+    formulaTxt='P = Cw*Cc*[7.2 + (1156 + 244R)/(T+17.8)]\n  = '+fmt(Cw,2)+'*'+fmt(Cc,2)+'*[7.2 + (1156 + 244*'+fmt(R,1)+')/('+fmt(T,0)+'+17.8)] = '+fmt(Pform)+' kN/m²';
+  }
+  let Pmax=Pform;
+  if(formulaName!=='hydrostatic' && formulaName!=='SCC'){
+    if(Pmax<Pmin){Pmax=Pmin;note='raised to minimum 30·Cw';}
+    if(Pmax>hydroFull){Pmax=hydroFull;note='capped at full hydrostatic';}
+  }
+  const zTrans=Math.min(Pmax/rhog,h), Sv=F/(Pmax*Sh), Sq=Math.sqrt(F/Pmax),
+        thrust=0.5*Pmax*zTrans+Pmax*(h-zTrans);
+
+  render({h,R,T,w,Cc,F,Sh,member,Cw,rhog,hydroFull,Pmin,Pmax,zTrans,Sv,Sq,thrust,formulaTxt,formulaName,note});
+  lastState={h,Pmax,zTrans,rhog,hydroFull,Pmin};
+  drawGauge(); drawChart();
+}
+
+const I={
+  tie:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18"/><circle cx="6" cy="12" r="2.3"/><circle cx="18" cy="12" r="2.3"/></svg>',
+  grid:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>',
+  depth:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v15"/><path d="M8 14l4 4 4-4"/><path d="M4 21h16"/></svg>',
+  cw:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>',
+  min:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M9 16l-4-4 4-4"/></svg>',
+  hydro:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg>',
+  force:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h12"/><path d="M12 7l5 5-5 5"/><path d="M20 5v14"/></svg>',
+  eq:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9h14M5 15h14"/></svg>'
+};
+
+function render(s){
+  const memberTxt=s.member==='column'?'column':'wall';
+  $('results').innerHTML=`
+    <div class="gauge-wrap">
+      <canvas id="gauge"></canvas>
+      <div class="gauge-center">
+        <div class="cap">P max · ${memberTxt}</div>
+        <div class="val">${fmt(s.Pmax)}</div>
+        <div class="unit">kN/m²</div>
+        <div class="sub">of ${fmt(s.hydroFull)} hydrostatic</div>
+      </div>
+    </div>
+    ${s.note?`<div style="text-align:center"><span class="gauge-tag">${s.note}</span></div>`:''}
+
+    <div class="stat-grid">
+      <div class="stat tie">
+        <div class="si">${I.tie}</div>
+        <div><div class="sk">Max vertical tie spacing · S<sub>v</sub> (at S<sub>h</sub> = ${fmt(s.Sh,2)} m)</div><div class="sv">${fmt(s.Sv,2)} m</div></div>
+      </div>
+
+      <div class="stat"><div class="si">${I.grid}</div><div><div class="sk">Square tie grid</div><div class="sv">${fmt(s.Sq,2)} <small>× ${fmt(s.Sq,2)} m</small></div></div></div>
+      <div class="stat"><div class="si">${I.depth}</div><div><div class="sk">Depth to P<sub>max</sub></div><div class="sv">${fmt(s.zTrans,2)} <small>m</small></div></div></div>
+
+      <div class="stat"><div class="si">${I.cw}</div><div><div class="sk">Unit-weight coeff. C<sub>w</sub></div><div class="sv">${fmt(s.Cw,2)}</div></div></div>
+      <div class="stat"><div class="si">${I.min}</div><div><div class="sk">Minimum pressure</div><div class="sv">${fmt(s.Pmin)} <small>kN/m²</small></div></div></div>
+
+      <div class="stat"><div class="si">${I.hydro}</div><div><div class="sk">Full hydrostatic ρgh</div><div class="sv">${fmt(s.hydroFull)} <small>kN/m²</small></div></div></div>
+      <div class="stat"><div class="si">${I.force}</div><div><div class="sk">Total thrust / m run</div><div class="sv">${fmt(s.thrust)} <small>kN/m</small></div></div></div>
+
+      <div class="stat"><div class="si">${I.eq}</div><div><div class="sk">Equation used</div><div class="sv">${s.formulaName==='hydrostatic'?'Hydrostatic':s.formulaName==='SCC'?'SCC · Hydrostatic':'ACI 347 — '+s.formulaName}</div></div></div>
+    </div>
+    <div class="formula">${s.formulaTxt}</div>`;
+}
+
+/* -------- pressure gauge (semicircle, canvas) -------- */
+function drawGauge(){
+  const cv=$('gauge'); if(!cv||!lastState)return;
+  const {Pmax,hydroFull,Pmin}=lastState;
+  const cssW=cv.parentElement.clientWidth, cssH=Math.round(cssW*0.62);
+  const dpr=window.devicePixelRatio||1;
+  cv.style.width=cssW+'px'; cv.style.height=cssH+'px';
+  cv.width=cssW*dpr; cv.height=cssH*dpr;
+  const ctx=cv.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,cssW,cssH);
+
+  const cx=cssW/2, cy=cssH-14, r=Math.min(cssW/2-20, cssH-30);
+  const A0=Math.PI, A1=2*Math.PI;                 // left -> right (upper half)
+  const scale=hydroFull>0?hydroFull:1;
+  const f=Math.max(0,Math.min(Pmax/scale,1));
+  const aP=A0+f*(A1-A0);
+  const aMin=A0+Math.max(0,Math.min(Pmin/scale,1))*(A1-A0);
+
+  // track
+  ctx.lineCap='round'; ctx.lineWidth=14;
+  ctx.strokeStyle='#143645';
+  ctx.beginPath(); ctx.arc(cx,cy,r,A0,A1); ctx.stroke();
+
+  // progress
+  const g=ctx.createLinearGradient(cx-r,0,cx+r,0);
+  g.addColorStop(0,'#FFB347'); g.addColorStop(1,'#FF7A0A');
+  ctx.strokeStyle=g; ctx.lineWidth=14;
+  ctx.beginPath(); ctx.arc(cx,cy,r,A0,aP); ctx.stroke();
+
+  // min tick
+  ctx.strokeStyle='#33C5E0'; ctx.lineWidth=2.5;
+  ctx.beginPath();
+  ctx.moveTo(cx+(r-10)*Math.cos(aMin), cy+(r-10)*Math.sin(aMin));
+  ctx.lineTo(cx+(r+9)*Math.cos(aMin), cy+(r+9)*Math.sin(aMin));
+  ctx.stroke();
+
+  // ticks
+  ctx.strokeStyle='#2A5366'; ctx.lineWidth=2;
+  for(let i=0;i<=8;i++){const a=A0+i/8*(A1-A0);
+    ctx.beginPath();
+    ctx.moveTo(cx+(r-7)*Math.cos(a),cy+(r-7)*Math.sin(a));
+    ctx.lineTo(cx+(r+0)*Math.cos(a),cy+(r+0)*Math.sin(a));
+    ctx.stroke();}
+
+  // needle
+  ctx.strokeStyle='#FFD9A8'; ctx.lineWidth=3; ctx.lineCap='round';
+  ctx.beginPath(); ctx.moveTo(cx,cy);
+  ctx.lineTo(cx+(r-18)*Math.cos(aP), cy+(r-18)*Math.sin(aP)); ctx.stroke();
+  ctx.fillStyle='#FF8A1E'; ctx.beginPath(); ctx.arc(cx,cy,6,0,2*Math.PI); ctx.fill();
+  ctx.fillStyle='#06141C'; ctx.beginPath(); ctx.arc(cx,cy,2.5,0,2*Math.PI); ctx.fill();
+
+  // end labels
+  ctx.fillStyle='#5E8194'; ctx.font='11px IBM Plex Mono';
+  ctx.textAlign='left';  ctx.fillText('0', cx-r-2, cy+14);
+  ctx.textAlign='right'; ctx.fillText(Math.round(scale), cx+r+2, cy+14);
+}
+
+/* -------- pressure envelope (canvas) -------- */
+function drawChart(){
+  const cv=$('chart'), host=cv.parentElement;
+  const cssW=host.clientWidth-28, cssH=300, dpr=window.devicePixelRatio||1;
+  cv.style.width=cssW+'px'; cv.style.height=cssH+'px';
+  cv.width=cssW*dpr; cv.height=cssH*dpr;
+  const ctx=cv.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,cssW,cssH);
+  if(!lastState)return;
+  const {h,Pmax,zTrans,rhog,hydroFull}=lastState;
+
+  const mL=52,mR=20,mT=22,mB=40, pw=cssW-mL-mR, ph=cssH-mT-mB;
+  const Paxis=Math.max(Pmax,hydroFull)*1.08;
+  const X=p=>mL+(p/Paxis)*pw, Y=z=>mT+(z/h)*ph;
+
+  ctx.strokeStyle='#103040'; ctx.lineWidth=1; ctx.font='11px IBM Plex Mono'; ctx.fillStyle='#5E8194';
+  for(let i=0;i<=5;i++){const pv=Paxis*i/5,x=X(pv);
+    ctx.beginPath();ctx.moveTo(x,mT);ctx.lineTo(x,mT+ph);ctx.stroke();
+    ctx.textAlign='center';ctx.fillText(Math.round(pv),x,mT+ph+16);}
+  for(let i=0;i<=4;i++){const zv=h*i/4,y=Y(zv);
+    ctx.beginPath();ctx.moveTo(mL,y);ctx.lineTo(mL+pw,y);ctx.stroke();
+    ctx.textAlign='right';ctx.fillText(zv.toFixed(1),mL-8,y+4);}
+
+  ctx.fillStyle='#86A6B6'; ctx.textAlign='center'; ctx.fillText('Pressure (kN/m²)',mL+pw/2,cssH-6);
+  ctx.save(); ctx.translate(13,mT+ph/2); ctx.rotate(-Math.PI/2);
+  ctx.fillText('Depth from top (m)',0,0); ctx.restore();
+
+  ctx.strokeStyle='#3F7E9A'; ctx.lineWidth=1.5; ctx.setLineDash([5,4]);
+  ctx.beginPath(); ctx.moveTo(X(0),Y(0)); ctx.lineTo(X(hydroFull),Y(h)); ctx.stroke(); ctx.setLineDash([]);
+
+  ctx.beginPath();
+  ctx.moveTo(X(0),Y(0)); ctx.lineTo(X(Pmax),Y(zTrans)); ctx.lineTo(X(Pmax),Y(h)); ctx.lineTo(X(0),Y(h)); ctx.closePath();
+  const grad=ctx.createLinearGradient(X(0),0,X(Pmax),0);
+  grad.addColorStop(0,'rgba(255,138,30,.10)'); grad.addColorStop(1,'rgba(255,138,30,.36)');
+  ctx.fillStyle=grad; ctx.fill();
+  ctx.strokeStyle='#FF8A1E'; ctx.lineWidth=2.5;
+  ctx.beginPath(); ctx.moveTo(X(0),Y(0)); ctx.lineTo(X(Pmax),Y(zTrans)); ctx.lineTo(X(Pmax),Y(h)); ctx.stroke();
+
+  if(zTrans<h-0.001){
+    ctx.strokeStyle='#7C9AAB'; ctx.lineWidth=1; ctx.setLineDash([3,3]);
+    ctx.beginPath(); ctx.moveTo(mL,Y(zTrans)); ctx.lineTo(X(Pmax),Y(zTrans)); ctx.stroke(); ctx.setLineDash([]);
+  }
+  ctx.fillStyle='#FFB36B'; ctx.font='600 12px IBM Plex Mono'; ctx.textAlign='right';
+  ctx.fillText('P_max '+Math.round(Pmax), X(Pmax)-8, Y((zTrans+h)/2));
+}
+
+$('ctype').addEventListener('change',()=>{
+  const scc=$('ctype').value==='scc';
+  const cc=$('Cc'); cc.disabled=scc; cc.style.opacity=scc?'.45':'1';
+  compute();
+});
+$('calcBtn').addEventListener('click',compute);
+document.querySelectorAll('input,select').forEach(el=>el.addEventListener('keydown',e=>{if(e.key==='Enter')compute();}));
+window.addEventListener('resize',()=>{drawGauge();drawChart();});
+window.addEventListener('load',compute);
+</script>
+
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+  });
+}
+</script>
+</body>
+</html>
